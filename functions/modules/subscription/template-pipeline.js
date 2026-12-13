@@ -1,3 +1,4 @@
+import { toSurgeProxies } from './surge-vless.js';
 import { parseIniTemplate } from './template-parsers/ini-template-parser.js';
 import { applySmartModelOptimizations } from './template-processor.js';
 import { renderClashFromTemplateModel } from './template-renderers/render-clash.js';
@@ -70,9 +71,7 @@ export function renderSurgeFromIniTemplate(templateText, options = {}) {
         .split('\n')
         .map((line) => line.trim())
         .filter((line) => line && !line.startsWith('#'));
-    const proxies = Array.isArray(options.proxies)
-        ? options.proxies
-        : urlsToClashProxies(proxyUrls, options);
+    const proxies = toSurgeProxies(proxyUrls, options, options.proxies);
     deduplicateNames(proxies);
 
     let model = parseIniTemplate(templateText, {
