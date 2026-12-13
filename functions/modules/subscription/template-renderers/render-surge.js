@@ -1,4 +1,4 @@
-import { urlsToClashProxies } from '../../../utils/url-to-clash.js';
+import { toSurgeProxies, surgeVlessLine } from '../surge-vless.js';
 import { normalizeUnifiedTemplateModel } from '../template-model.js';
 import { pinRemoteRuleUrl } from '../builtin-rules-provider.js';
 
@@ -79,7 +79,7 @@ function buildProxyLine(proxy) {
             extras.push('skip-cert-verify=true');
         return `${name} = vmess, ${server}, ${port}, ${extras.join(', ')}`;
     }
-    if (type === 'vless') return null;
+    if (type === 'vless') return surgeVlessLine(proxy, name);
     if (type === 'hysteria2' || type === 'hy2') {
         const extras = [`password=${proxy.password || ''}`];
         const sni = proxy.servername ?? proxy.sni;
@@ -316,9 +316,8 @@ export function renderSurgeFromTemplateModel(model, options = {}) {
     const proxies =
         Array.isArray(normalizedModel.proxies) && normalizedModel.proxies.length > 0
             ? normalizedModel.proxies
-            : urlsToClashProxies(proxyUrls);
+            : toSurgeProxies(proxyUrls, options);
 
-    // const proxyLines = proxies.map(buildProxyLine).filter(Boolean);
     const proxyLines = proxies.map(buildProxyLine).filter(Boolean);
 
     const wireguardSections = proxies
